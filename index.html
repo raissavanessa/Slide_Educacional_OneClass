@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detecção de Anomalias - Técnicas de Classe Única</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+
+    function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove("active"));
+        slides[index].classList.add("active");
+        updateCounter();
+    }
+
+    function nextSlide() {
+        if (currentSlide < slides.length - 1) {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+    }
+
+    function updateCounter() {
+        const counter = document.getElementById("slideNumber");
+        if (counter) {
+            counter.innerText = `Slide ${currentSlide + 1} de ${slides.length}`;
+        }
+    }
+
+    // Deixa as funções visíveis para os botões
+    window.nextSlide = nextSlide;
+    window.prevSlide = prevSlide;
+
+    // Teclado
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") nextSlide();
+        if (e.key === "ArrowLeft") prevSlide();
+    });
+
+    updateCounter();
+});
+</script>
+
+
+
+
+<body>
+    <div class="navigation">
+    <button onclick="prevSlide()">◀ Anterior</button>
+    <span id="slideNumber"></span>
+    <button onclick="nextSlide()">Próximo ▶</button>
+</div>
+
+    <div class="presentation">
+        <!-- Slide 1: Título -->
+        <section class="slide active" id="slide1">
+            <h1>Detecção de Anomalias</h1>
+            <h2>Técnicas de Classe Única em Análises Laboratoriais</h2>
+            <div class="subtitle">
+                <p>Identificando o anormal quando só conhecemos o normal</p>
+                <p class="small-text">Aplicações em controle de qualidade e detecção de fraudes</p>
+            </div>
+            <div class="icons">
+                <span>🔬</span>
+                <span>⚠️</span>
+                <span>🎯</span>
+            </div>
+        </section>
+
+        <!-- Slide 2: O Problema -->
+        <section class="slide" id="slide2">
+            <h2>O Desafio: Detectar o Desconhecido</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <p class="intro-text">Em análises laboratoriais, geralmente temos <strong>muitos dados normais</strong>, mas <strong>poucos ou nenhum dado anormal</strong>.</p>
+                    
+                    <div class="example-box">
+                        <h3>🧪 Cenário Típico de Laboratório:</h3>
+                        <p><strong>Situação:</strong> Análise de pureza de medicamentos</p>
+                        <ul>
+                            <li><strong>Dados disponíveis:</strong> 1.000 amostras aprovadas (normais)</li>
+                            <li><strong>Dados de fraude:</strong> 0-5 exemplos (raros ou desconhecidos)</li>
+                            <li><strong>Problema:</strong> Como treinar um modelo sem exemplos de fraude?</li>
+                        </ul>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h4>💡 Solução: Técnicas de Classe Única</h4>
+                        <p>Aprendemos apenas o que é <strong>"normal"</strong> e qualquer coisa diferente é marcada como anomalia!</p>
+                    </div>
+
+                    <div class="formula-box">
+                        <h4>Principais Diferenças:</h4>
+                        <ul>
+                            <li><strong>Classificação Tradicional:</strong> Aprende "normal" E "anormal"</li>
+                            <li><strong>Classe Única:</strong> Aprende APENAS "normal"</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <canvas id="problemChart"></canvas>
+                    <p class="caption">Distribuição típica: muitos dados normais, poucos anormais</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Principais Técnicas -->
+        <section class="slide" id="slide3">
+            <h2>Principais Técnicas de Classe Única</h2>
+            <div class="techniques-grid">
+                <div class="technique-card">
+                    <div class="card-icon">📐</div>
+                    <h3>1. One-Class SVM (OCSVM)</h3>
+                    <div class="tech-description">
+                        <p><strong>Como funciona:</strong></p>
+                        <p>Cria uma "fronteira" ao redor dos dados normais. Tudo fora dessa fronteira é anomalia.</p>
+                        <div class="analogy">
+                            <strong>🎨 Analogia:</strong> Desenhar um círculo ao redor de todas as amostras boas. Qualquer nova amostra fora do círculo é suspeita.
+                        </div>
+                    </div>
+                    <div class="tech-pros-cons">
+                        <div class="pros">
+                            <strong>✅ Vantagens:</strong>
+                            <ul>
+                                <li>Funciona bem com poucos dados</li>
+                                <li>Robusto a outliers</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>⚠️ Limitações:</strong>
+                            <ul>
+                                <li>Sensível a parâmetros</li>
+                                <li>Pode ser lento</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="technique-card">
+                    <div class="card-icon">🌳</div>
+                    <h3>2. Isolation Forest</h3>
+                    <div class="tech-description">
+                        <p><strong>Como funciona:</strong></p>
+                        <p>Anomalias são "mais fáceis de isolar" do que dados normais. Cria árvores aleatórias e mede quantas divisões são necessárias.</p>
+                        <div class="analogy">
+                            <strong>🎨 Analogia:</strong> Em uma festa, é mais fácil identificar uma pessoa muito diferente (alta demais, roupa estranha) do que alguém comum.
+                        </div>
+                    </div>
+                    <div class="tech-pros-cons">
+                        <div class="pros">
+                            <strong>✅ Vantagens:</strong>
+                            <ul>
+                                <li>Muito rápido</li>
+                                <li>Funciona bem em alta dimensão</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>⚠️ Limitações:</strong>
+                            <ul>
+                                <li>Pode detectar falsos positivos</li>
+                                <li>Depende de aleatoriedade</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="technique-card">
+                    <div class="card-icon">📊</div>
+                    <h3>3. LOF (Local Outlier Factor)</h3>
+                    <div class="tech-description">
+                        <p><strong>Como funciona:</strong></p>
+                        <p>Compara a densidade local de cada ponto com seus vizinhos. Pontos em regiões de baixa densidade são anomalias.</p>
+                        <div class="analogy">
+                            <strong>🎨 Analogia:</strong> Em um shopping, se você está em uma área vazia enquanto todos estão aglomerados, você é um outlier.
+                        </div>
+                    </div>
+                    <div class="tech-pros-cons">
+                        <div class="pros">
+                            <strong>✅ Vantagens:</strong>
+                            <ul>
+                                <li>Detecta anomalias locais</li>
+                                <li>Não assume distribuição</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>⚠️ Limitações:</strong>
+                            <ul>
+                                <li>Sensível ao parâmetro k</li>
+                                <li>Alto custo computacional</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="technique-card">
+                    <div class="card-icon">🧮</div>
+                    <h3>4. Autoencoder</h3>
+                    <div class="tech-description">
+                        <p><strong>Como funciona:</strong></p>
+                        <p>Rede neural que aprende a "comprimir e reconstruir" dados normais. Anomalias são mal reconstruídas (alto erro).</p>
+                        <div class="analogy">
+                            <strong>🎨 Analogia:</strong> Como um xerox que só funciona bem para documentos normais. Documentos estranhos saem borrados.
+                        </div>
+                    </div>
+                    <div class="tech-pros-cons">
+                        <div class="pros">
+                            <strong>✅ Vantagens:</strong>
+                            <ul>
+                                <li>Captura padrões complexos</li>
+                                <li>Funciona com muitas variáveis</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>⚠️ Limitações:</strong>
+                            <ul>
+                                <li>Precisa de muitos dados</li>
+                                <li>Difícil de interpretar</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Exemplo Prático 1 -->
+        <section class="slide" id="slide4">
+            <h2>Exemplo Prático: Controle de Qualidade Farmacêutico</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <div class="scenario-box">
+                        <h3>🏭 Cenário:</h3>
+                        <p>Análise por <strong>espectroscopia NIR</strong> de comprimidos de paracetamol para detectar falsificações.</p>
+                    </div>
+
+                    <div class="process-box">
+                        <h4>📋 Processo:</h4>
+                        <ol>
+                            <li><strong>Coleta de dados:</strong> 500 espectros de comprimidos genuínos (aprovados)</li>
+                            <li><strong>Treinamento:</strong> One-Class SVM aprende o padrão espectral "normal"</li>
+                            <li><strong>Teste:</strong> Novos comprimidos são analisados</li>
+                            <li><strong>Decisão:</strong> Espectros fora da fronteira → suspeita de falsificação</li>
+                        </ol>
+                    </div>
+
+                    <div class="results-box">
+                        <h4>📊 Resultados Típicos:</h4>
+                        <ul>
+                            <li><strong>Sensibilidade:</strong> 95% (detecta 95% das fraudes)</li>
+                            <li><strong>Especificidade:</strong> 98% (2% de falsos alarmes)</li>
+                            <li><strong>Economia:</strong> Evita milhões em recalls</li>
+                        </ul>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Tipos de Anomalias Detectadas:</h4>
+                        <ul>
+                            <li>Princípio ativo em concentração errada</li>
+                            <li>Excipientes não autorizados</li>
+                            <li>Contaminação com outras substâncias</li>
+                            <li>Produto totalmente falsificado</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <canvas id="pharmaChart"></canvas>
+                    <p class="caption">Gráfico PCA: Amostras genuínas (azul) vs. Falsificadas (vermelho)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Exemplo Prático 2 -->
+        <section class="slide" id="slide5">
+            <h2>Exemplo Prático: Detecção de Adulteração em Alimentos</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <div class="scenario-box">
+                        <h3>🥛 Cenário:</h3>
+                        <p>Análise de <strong>leite por cromatografia</strong> para detectar adulteração com água, soro, ureia ou outras substâncias.</p>
+                    </div>
+
+                    <div class="process-box">
+                        <h4>📋 Metodologia:</h4>
+                        <ol>
+                            <li><strong>Dados de treinamento:</strong> 300 amostras de leite puro certificado</li>
+                            <li><strong>Variáveis medidas:</strong> Perfil de proteínas, gordura, lactose, minerais</li>
+                            <li><strong>Técnica aplicada:</strong> Isolation Forest</li>
+                            <li><strong>Limiar de decisão:</strong> Score de anomalia > 0.6</li>
+                        </ol>
+                    </div>
+
+                    <div class="detection-types">
+                        <h4>🔍 O que pode ser detectado:</h4>
+                        <div class="detection-item">
+                            <strong>💧 Adição de água:</strong> Dilui todos os componentes proporcionalmente
+                        </div>
+                        <div class="detection-item">
+                            <strong>🧪 Adição de ureia:</strong> Aumenta proteína aparente, mascara adulteração
+                        </div>
+                        <div class="detection-item">
+                            <strong>🥛 Soro de leite:</strong> Altera perfil de proteínas (mais whey)
+                        </div>
+                        <div class="detection-item">
+                            <strong>🧂 Reconstituintes:</strong> Padrão mineral anormal
+                        </div>
+                    </div>
+
+                    <div class="success-story">
+                        <h4>✅ Caso de Sucesso:</h4>
+                        <p>Em 2023, um laticínio implementou este sistema e detectou 87 lotes adulterados antes da distribuição, economizando R$ 2,3 milhões e protegendo a marca.</p>
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <canvas id="milkChart"></canvas>
+                    <p class="caption">Isolamento de amostras adulteradas (vermelho) do leite puro (azul)</p>
+                    <div class="metric-cards">
+                        <div class="metric-card">
+                            <div class="metric-value">92%</div>
+                            <div class="metric-label">Taxa de Detecção</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">3%</div>
+                            <div class="metric-label">Falsos Positivos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Exemplo Prático 3 -->
+        <section class="slide" id="slide6">
+            <h2>Exemplo Prático: Monitoramento de Processos Analíticos</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <div class="scenario-box">
+                        <h3>⚗️ Cenário:</h3>
+                        <p>Monitoramento em tempo real de <strong>HPLC</strong> (cromatografia líquida) para detectar anomalias no equipamento ou na análise.</p>
+                    </div>
+
+                    <div class="monitoring-types">
+                        <h4>📡 Tipos de Anomalias Monitoradas:</h4>
+                        
+                        <div class="anomaly-type">
+                            <h5>🔧 Problemas de Equipamento:</h5>
+                            <ul>
+                                <li>Vazamento na bomba (pressão anormal)</li>
+                                <li>Coluna degradada (tempo de retenção alterado)</li>
+                                <li>Detector com ruído excessivo</li>
+                                <li>Temperatura fora do controle</li>
+                            </ul>
+                        </div>
+
+                        <div class="anomaly-type">
+                            <h5>🧪 Problemas de Amostra:</h5>
+                            <ul>
+                                <li>Contaminação cruzada</li>
+                                <li>Precipitação de compostos</li>
+                                <li>Degradação da amostra</li>
+                                <li>Erro de preparação</li>
+                            </ul>
+                        </div>
+
+                        <div class="anomaly-type">
+                            <h5>🔬 Problemas de Método:</h5>
+                            <ul>
+                                <li>Fase móvel preparada incorretamente</li>
+                                <li>pH fora da faixa</li>
+                                <li>Fluxo inconsistente</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="implementation-box">
+                        <h4>⚙️ Implementação:</h4>
+                        <p><strong>Técnica:</strong> Autoencoder + LOF combinados</p>
+                        <p><strong>Variáveis:</strong> Pressão, tempo de retenção, área do pico, altura, assimetria, resolução</p>
+                        <p><strong>Frequência:</strong> Análise a cada corrida (real-time)</p>
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <canvas id="hplcChart"></canvas>
+                    <p class="caption">Monitoramento de pressão do sistema ao longo do tempo</p>
+                    
+                    <div class="impact-box">
+                        <h4>💼 Impacto no Laboratório:</h4>
+                        <div class="impact-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">⏱️</span>
+                                <span class="stat-text"><strong>-60%</strong> tempo de troubleshooting</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">💰</span>
+                                <span class="stat-text"><strong>-40%</strong> custo de manutenção</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">✅</span>
+                                <span class="stat-text"><strong>+25%</strong> uptime do equipamento</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">🎯</span>
+                                <span class="stat-text"><strong>99.5%</strong> confiabilidade dos resultados</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Como Escolher a Técnica -->
+        <section class="slide" id="slide7">
+            <h2>Como Escolher a Técnica Adequada?</h2>
+            <div class="decision-content">
+                <div class="decision-tree">
+                    <h3>🌳 Árvore de Decisão:</h3>
+                    <div class="tree-diagram">
+                        <div class="tree-question">
+                            <p><strong>Quantos dados você tem?</strong></p>
+                        </div>
+                        <div class="tree-branches">
+                            <div class="tree-branch">
+                                <div class="branch-condition">Poucos (&lt;100)</div>
+                                <div class="branch-arrow">↓</div>
+                                <div class="branch-result">
+                                    <strong>One-Class SVM</strong>
+                                    <p>Funciona bem com poucos exemplos</p>
+                                </div>
+                            </div>
+                            <div class="tree-branch">
+                                <div class="branch-condition">Médio (100-1000)</div>
+                                <div class="branch-arrow">↓</div>
+                                <div class="branch-result">
+                                    <strong>Isolation Forest ou LOF</strong>
+                                    <p>Equilíbrio entre performance e custo</p>
+                                </div>
+                            </div>
+                            <div class="tree-branch">
+                                <div class="branch-condition">Muitos (&gt;1000)</div>
+                                <div class="branch-arrow">↓</div>
+                                <div class="branch-result">
+                                    <strong>Autoencoder</strong>
+                                    <p>Aproveita grandes volumes de dados</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-table-container">
+                    <h3>📊 Tabela Comparativa:</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Critério</th>
+                                <th>OCSVM</th>
+                                <th>Isolation Forest</th>
+                                <th>LOF</th>
+                                <th>Autoencoder</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Velocidade</strong></td>
+                                <td>Lenta</td>
+                                <td>Rápida ⚡</td>
+                                <td>Lenta</td>
+                                <td>Média</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Dados necessários</strong></td>
+                                <td>Poucos ✅</td>
+                                <td>Médio</td>
+                                <td>Médio</td>
+                                <td>Muitos</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Interpretabilidade</strong></td>
+                                <td>Média</td>
+                                <td>Alta ✅</td>
+                                <td>Alta ✅</td>
+                                <td>Baixa</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Alta dimensão</strong></td>
+                                <td>Média</td>
+                                <td>Boa ✅</td>
+                                <td>Ruim</td>
+                                <td>Excelente ✅</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Anomalias locais</strong></td>
+                                <td>Não</td>
+                                <td>Sim ✅</td>
+                                <td>Sim ✅</td>
+                                <td>Sim ✅</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Facilidade de uso</strong></td>
+                                <td>Média</td>
+                                <td>Fácil ✅</td>
+                                <td>Fácil ✅</td>
+                                <td>Difícil</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="recommendation-box">
+                    <h4>💡 Recomendação Geral para Laboratórios:</h4>
+                    <p><strong>Comece simples:</strong> Isolation Forest é um excelente ponto de partida - rápido, fácil de usar e funciona bem na maioria dos casos.</p>
+                    <p><strong>Depois evolua:</strong> Se precisar de mais sensibilidade, teste LOF ou OCSVM. Se tiver muitos dados, considere Autoencoder.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8: Boas Práticas -->
+        <section class="slide" id="slide8">
+            <h2>Boas Práticas na Implementação</h2>
+            <div class="best-practices-grid">
+                <div class="practice-card">
+                    <div class="practice-icon">📏</div>
+                    <h3>1. Normalização dos Dados</h3>
+                    <div class="practice-content">
+                        <p><strong>Por quê?</strong> Variáveis em escalas diferentes podem dominar o modelo.</p>
+                        <div class="example-mini">
+                            <p><strong>Exemplo:</strong></p>
+                            <ul>
+                                <li>Concentração: 0.1-10 mg/L</li>
+                                <li>pH: 5-9</li>
+                                <li>Condutividade: 100-5000 μS/cm</li>
+                            </ul>
+                            <p>→ Normalize tudo para 0-1 ou padronize (média 0, desvio 1)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="practice-card">
+                    <div class="practice-icon">🎯</div>
+                    <h3>2. Validação Cruzada</h3>
+                    <div class="practice-content">
+                        <p><strong>Por quê?</strong> Garantir que o modelo não está "decorando" os dados.</p>
+                        <div class="validation-steps">
+                            <ol>
+                                <li>Separe 20% dos dados normais para teste</li>
+                                <li>Treine apenas com 80%</li>
+                                <li>Teste com os 20% + anomalias reais (se disponível)</li>
+                                <li>Calcule métricas: sensibilidade, especificidade, F1-score</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="practice-card">
+                    <div class="practice-icon">⚙️</div>
+                    <h3>3. Ajuste de Parâmetros</h3>
+                    <div class="practice-content">
+                        <p><strong>Parâmetros críticos:</strong></p>
+                        <ul>
+                            <li><strong>OCSVM:</strong> nu (taxa esperada de anomalias), gamma (suavidade)</li>
+                            <li><strong>Isolation Forest:</strong> contamination (% de anomalias), n_estimators</li>
+                            <li><strong>LOF:</strong> n_neighbors (número de vizinhos)</li>
+                        </ul>
+                        <p class="tip">💡 Use grid search para otimizar!</p>
+                    </div>
+                </div>
+
+                <div class="practice-card">
+                    <div class="practice-icon">📊</div>
+                    <h3>4. Monitoramento Contínuo</h3>
+                    <div class="practice-content">
+                        <p><strong>O modelo degrada com o tempo!</strong></p>
+                        <div class="monitoring-checklist">
+                            <ul>
+                                <li>✅ Retreine periodicamente (mensal/trimestral)</li>
+                                <li>✅ Monitore taxa de falsos positivos</li>
+                                <li>✅ Documente anomalias detectadas</li>
+                                <li>✅ Atualize quando processos mudarem</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="practice-card">
+                    <div class="practice-icon">🔍</div>
+                    <h3>5. Interpretação dos Resultados</h3>
+                    <div class="practice-content">
+                        <p><strong>Não confie cegamente no modelo:</strong></p>
+                        <ul>
+                            <li>Investigue cada anomalia detectada</li>
+                            <li>Identifique quais variáveis contribuíram</li>
+                            <li>Documente causas raiz</li>
+                            <li>Use conhecimento químico para validar</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="practice-card">
+                    <div class="practice-icon">📝</div>
+                    <h3>6. Documentação e Rastreabilidade</h3>
+                    <div class="practice-content">
+                        <p><strong>Requisitos regulatórios:</strong></p>
+                        <ul>
+                            <li>Registre versão do modelo e data de treinamento</li>
+                            <li>Mantenha histórico de detecções</li>
+                            <li>Documente decisões (aceitar/rejeitar amostra)</li>
+                            <li>Validação conforme GMP/ISO 17025</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Conclusão -->
+        <section class="slide" id="slide9">
+            <h2>🎯 Conclusão: Detectando o Invisível</h2>
+            <div class="conclusion-content">
+                <div class="key-messages">
+                    <div class="message-card">
+                        <h3>🔑 Mensagem Principal</h3>
+                        <p>Técnicas de classe única permitem detectar anomalias <strong>sem precisar de exemplos de fraudes</strong>, tornando-as ideais para aplicações laboratoriais onde anomalias são raras.</p>
+                    </div>
+
+                    <div class="applications-summary">
+                        <h3>🧪 Aplicações em Laboratório:</h3>
+                        <div class="app-grid">
+                            <div class="app-item">
+                                <span class="app-emoji">💊</span>
+                                <span>Controle de qualidade farmacêutico</span>
+                            </div>
+                            <div class="app-item">
+                                <span class="app-emoji">🥛</span>
+                                <span>Detecção de adulteração alimentar</span>
+                            </div>
+                            <div class="app-item">
+                                <span class="app-emoji">⚗️</span>
+                                <span>Monitoramento de equipamentos</span>
+                            </div>
+                            <div class="app-item">
+                                <span class="app-emoji">🌊</span>
+                                <span>Análise de água e efluentes</span>
+                            </div>
+                            <div class="app-item">
+                                <span class="app-emoji">🔬</span>
+                                <span>Validação de métodos analíticos</span>
+                            </div>
+                            <div class="app-
